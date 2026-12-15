@@ -1,62 +1,59 @@
 # ContentLab
-Plataforma web de organización estratégica, planificación, producción y análisis de contenido digital multimarca.
+Plataforma web privada de organización estratégica, planificación, producción y análisis de contenido digital multimarca, con sincronización en la nube para uso multidispositivo.
 
-## Estado actual del proyecto (v0.2)
+## Estado actual del proyecto
 
-- **Fase actual:** Redefinición funcional **v0.2** sobre la base modular en **HTML, CSS y JavaScript puro** (sin dependencias ni servicios externos), operativa al abrir directamente `index.html`.
-- **Ubicación local:** `/Users/carlota/Documents/ContentLab`
-- **Marcas iniciales configuradas:** **Dietética Lara** y **CH.YORIS**, con espacios de trabajo independientes por `brandId`.
+- **Versión base actual:** Estructura modular **v0.2** en HTML, CSS y JavaScript puro, operativa en local al abrir `index.html`.
+- **Punto de recuperación Git:** Commit local `e5630e2` en rama `main` (`/Users/carlota/Documents/ContentLab`).
+- **Almacenamiento actual:** Únicamente la preferencia de marca activa (`content_lab_active_brand`) se guarda en `localStorage`; los espacios de trabajo (`workspacesByBrand`) viven en memoria. No se llegó a implementar IndexedDB.
+- **Cambio de dirección aprobado:** Content Lab pasa de ser una aplicación exclusivamente local a una **aplicación web privada en la nube**, accesible desde MacBook, iPhone y otros ordenadores, para **una única usuaria autorizada inicialmente** (sin registro público).
 
 ## Definición funcional y módulos
 
-La aplicación centraliza todo el flujo de gestión de contenidos en redes sociales (la generación asistida con IA se realiza en herramientas externas como ChatGPT):
+La aplicación centraliza el trabajo de gestión de contenidos en redes sociales (la creación asistida con IA se realiza externamente en herramientas como ChatGPT):
 
-- **Inicio (`#inicio`):** Panel de control general de la marca activa (resumen operativo calculado desde el estado compartido del workspace, próximas publicaciones, actividad reciente y accesos rápidos).
+- **Inicio (`#inicio`):** Panel de control general de la marca activa (resumen operativo, próximas publicaciones, actividad reciente y accesos rápidos).
 - **Estrategia:**
-  - **Plan estratégico (`#estrategia`):** Espacio editable con identidad de marca, misión/visión/valores, público objetivo, objetivos de comunicación y crecimiento, posicionamiento, tono, canales, frecuencia, identidad visual, competencia, referentes, documentación/enlaces y observaciones.
-  - **Pilares de contenido (`#pilares`):** Gestión de pilares temáticos por marca (nombre, descripción, objetivo, temáticas relacionadas, color identificativo y observaciones) vinculables a ideas y publicaciones.
+  - **Plan estratégico (`#estrategia`):** Información estratégica editable de la marca.
+  - **Pilares de contenido (`#pilares`):** Gestión de pilares temáticos vinculables a ideas y publicaciones.
 - **Creación y producción:**
-  - **Banco de ideas (`#ideas`):** Recopilación de propuestas e inspiración con acción futura **«Pasar a producción»** sin duplicar datos.
-  - **Tablero de producción (`#tablero`):** Centro operativo tipo Kanban con 8 estados iniciales (*Idea seleccionada*, *Guion en desarrollo*, *Pendiente de grabar*, *Grabado*, *En edición*, *Preparado*, *Programado*, *Publicado*), ficha completa editable y archivo integrado de publicaciones finalizadas.
-  - **Calendario editorial (`#calendario`):** Vistas mensual, semanal y lista sincronizadas en tiempo real con el Tablero sobre una única fuente de datos.
+  - **Banco de ideas (`#ideas`):** Captura de propuestas e inspiración con acción «Pasar a producción» sin duplicar datos.
+  - **Tablero de producción (`#tablero`):** Centro operativo tipo Kanban con 8 estados iniciales (*Idea seleccionada*, *Guion en desarrollo*, *Pendiente de grabar*, *Grabado*, *En edición*, *Preparado*, *Programado*, *Publicado*), ficha editable y archivo integrado de publicaciones finalizadas.
+  - **Calendario editorial (`#calendario`):** Vistas mensual, semanal y lista sincronizadas con la misma fuente de datos del Tablero.
 - **Rendimiento:**
-  - **Análisis y aprendizaje (`#analisis`):** Informes semanales/mensuales manuales, métricas, rendimiento por formato y pilar, conclusiones y preparación futura para informes de Metricool y Muse.
+  - **Análisis y aprendizaje (`#analisis`):** Informes semanales/mensuales manuales, métricas, aprendizajes y soporte futuro para informes de Metricool y Muse.
 - **Administración:**
-  - **Gestión de marcas (`#marcas`):** Cambio entre marcas y base para crear, editar y archivar marcas manteniendo el aislamiento de datos.
+  - **Gestión de marcas (`#marcas`):** Administración independiente de **Dietética Lara**, **CH.YORIS** y futuras marcas.
 
-## Decisiones técnicas y de almacenamiento
+## Arquitectura objetivo en la nube (propuesta pendiente de aprobación)
 
-1. **Sin dependencias externas en v0.2:** HTML + CSS + JavaScript modular (`window.ContentLab`) compatible con apertura directa (`file://`).
-2. **Base de conexión interna:** `ContentLab.store` mantiene espacios de trabajo aislados por marca (`workspacesByBrand`) y selectores derivados (como `getBrandDashboardSummary(brandId)`) para evitar duplicidades entre módulos.
-3. **Propuesta de persistencia (pendiente de aprobación):**
-   - **IndexedDB** como almacenamiento local principal (sin servidor remoto ni costes) + `localStorage` para preferencias de interfaz.
-   - Colección única `publications` compartida por *Inicio*, *Tablero de producción*, *Calendario editorial* y *Archivo*.
-   - Función de **Exportar / Importar JSON** como copia de seguridad local portable.
+- **Repositorio privado:** GitHub (repositorio privado existente).
+- **Alojamiento web (HTTPS):** **Cloudflare Pages** (plan Free compatible con uso profesional/comercial, ancho de banda estático ilimitado y 500 builds/mes). *Vercel Hobby queda descartado para capa gratuita al prohibir uso comercial.*
+- **Backend, Auth, Base de Datos y Archivos:** **Supabase** (PostgreSQL + Auth privado sin registro público + Storage para logotipos, imágenes de referencia y documentos + políticas **Row Level Security / RLS** por usuario y marca).
+- **Recursos multimedia pesados:** Vídeos originales mediante enlaces externos (Google Drive u otras plataformas) para optimizar el almacenamiento gratuito (1 GB en Supabase Free).
+- **Respaldo:** Exportación/importación de copias de seguridad en JSON.
 
-## Hoja de ruta
+## Hoja de ruta técnica (en la nube)
 
-1. **Paso actual (v0.2) — Base estructural:** Menú lateral reorganizado, 2 marcas iniciales, nuevos apartados incorporados y base de conexión interna entre módulos. *(Completado, pendiente de validación visual).*
-2. **Siguiente paso — Capa de persistencia:** Implementar el repositorio único local (`IndexedDB` + respaldo JSON) tras su aprobación.
-3. **Desarrollo progresivo por módulos (uno a uno con validación):**
-   - Gestión de marcas (crear, editar, logotipo/color, archivar).
-   - Plan estratégico (edición y guardado por marca).
-   - Pilares de contenido (CRUD completo y definición aprobada por marca).
-   - Banco de ideas + acción «Pasar a producción».
-   - Tablero de producción Kanban + ficha completa + archivo de publicaciones.
-   - Calendario editorial (mensual, semanal, lista y filtros conectados al Tablero).
-   - Análisis y aprendizaje (registro manual de informes y métricas).
+1. **Fase 0 — Preparación de cuentas y entorno:** Crear proyecto en Supabase, configurar Auth privado (usuaria única sin registro público) y conectar despliegue privado en Cloudflare Pages desde GitHub.
+2. **Fase 1 — Esquema de datos y seguridad (RLS):** Crear tablas en PostgreSQL (`brands`, `strategic_plans`, `content_pillars`, `ideas`, `publications`, `analytics_reports`) y buckets privados en Storage protegidos por RLS.
+3. **Fase 2 — Capa de conexión y acceso privado:** Incorporar pantalla de inicio de sesión, cliente Supabase en el frontend con clave pública (`anon`/`publishable`) y adaptación del repositorio de datos (`store.js`) manteniendo la apertura y diseño modular.
+4. **Fase 3 — Módulos operativos sincronizados (uno a uno):**
+   - Gestión de marcas.
+   - Plan estratégico y Pilares de contenido.
+   - Banco de ideas + «Pasar a producción».
+   - Tablero de producción Kanban + Archivo + Calendario editorial (fuente única).
+   - Análisis y aprendizaje + exportación/recuperación de datos JSON + refinamiento móvil (iPhone).
 
-## Cómo abrir la aplicación
+## Cómo abrir la versión actual (v0.2)
 
 Abre directamente `index.html` en cualquier navegador moderno (doble clic en Finder o arrastrar al navegador).
 
 ## Estructura del proyecto
 
 - `index.html`: Documento principal y shell de la aplicación.
-- `css/tokens.css`: Variables provisionales de diseño (colores, tipografía, espaciado).
-- `css/layout.css`: Estructura general, barra lateral, barra superior y comportamiento responsive.
-- `css/components.css`: Selector de marcas, tarjetas, navegación, resumen operativo y bloques base de módulos.
-- `js/data/brands.js`: Marcas iniciales (*Dietética Lara* y *CH.YORIS*), grupos de navegación, rutas y definiciones base.
-- `js/state/store.js`: Estado global, espacios de trabajo aislados por marca, selectores derivados y utilidades de UI.
+- `css/tokens.css`, `css/layout.css`, `css/components.css`: Estilos minimalistas y responsive.
+- `js/data/brands.js`: Marcas iniciales (*Dietética Lara*, *CH.YORIS*), rutas y definiciones base.
+- `js/state/store.js`: Estado global, espacios de trabajo por marca y selectores derivados.
 - `js/views/`: Pantallas independientes (`homeView.js`, `strategyView.js`, `pillarsView.js`, `ideasView.js`, `boardView.js`, `calendarView.js`, `analyticsView.js`, `brandsView.js`).
-- `js/app.js`: Enrutamiento por hash, menú lateral agrupado, selector de marcas y renderizado principal.
+- `js/app.js`: Enrutamiento por hash, menú lateral agrupado y selector de marcas.
