@@ -43,14 +43,37 @@
 
     return `
       ${ContentLab.ui.renderViewHeader({
-        kicker: 'Módulo · Gestión multimarca',
-        title: 'Espacios de trabajo por marca',
+        kicker: 'Administración · Gestión de marcas',
+        title: 'Gestión de marcas',
         description:
-          'Cada marca dispone de su propio espacio aislado. En fases posteriores aquí podrás crear, editar y archivar marcas.'
+          'Administración de espacios independientes. Cada marca conserva de forma aislada su estrategia, ideas, producción y análisis.'
       })}
 
-      <section class="grid-3" aria-label="Listado de marcas">
+      <section class="grid-2" aria-label="Marcas disponibles">
         ${brandCards}
+      </section>
+
+      <section class="placeholder-panel" style="margin-top: 18px;">
+        <div class="card-header-row">
+          <div>
+            <h3 class="card-title">Capacidades previstas del módulo</h3>
+            <p class="card-text">
+              En la fase funcional de administración se habilitarán acciones completas de gestión manteniendo el aislamiento de datos.
+            </p>
+          </div>
+          <span class="badge">Base v0.2</span>
+        </div>
+
+        <ul class="checklist-list">
+          <li class="checklist-item">
+            <strong>Crear y editar marcas</strong>
+            <span>Personalización de nombre, logotipo, color identificativo y descripción.</span>
+          </li>
+          <li class="checklist-item">
+            <strong>Archivado seguro</strong>
+            <span>Posibilidad de archivar marcas sin perder su historial editorial o analítico.</span>
+          </li>
+        </ul>
       </section>
     `;
   };

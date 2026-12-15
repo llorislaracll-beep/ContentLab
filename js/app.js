@@ -5,26 +5,27 @@
     home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"></path><path d="M5 9.5V20h14V9.5"></path></svg>',
     compass:
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><polygon points="15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5 15.5 8.5"></polygon></svg>',
+    bookmark:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12v17l-6-4-6 4V4z"></path></svg>',
     lightbulb:
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"></path><path d="M10 21h4"></path><path d="M12 3a6 6 0 0 0-3.5 10.9c.7.5 1.1 1.3 1.2 2.1h4.6c.1-.8.5-1.6 1.2-2.1A6 6 0 0 0 12 3z"></path></svg>',
-    sparkles:
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6L12 3z"></path><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z"></path></svg>',
     calendar:
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"></rect><line x1="8" y1="2" x2="8" y2="6"></line><line x1="16" y1="2" x2="16" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>',
     columns:
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="5" height="16" rx="1"></rect><rect x="10" y="4" width="5" height="12" rx="1"></rect><rect x="17" y="4" width="4" height="14" rx="1"></rect></svg>',
+    chart:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="20" x2="20" y2="20"></line><rect x="6" y="12" width="3" height="8" rx="0.5"></rect><rect x="11" y="7" width="3" height="13" rx="0.5"></rect><rect x="16" y="10" width="3" height="10" rx="0.5"></rect></svg>',
     layers:
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 3 3 8 12 13 21 8 12 3"></polygon><polyline points="3 12.5 12 17.5 21 12.5"></polyline><polyline points="3 17 12 22 21 17"></polyline></svg>'
   };
 
   function getRouteFromHash() {
     const raw = global.location.hash.replace(/^#\/?/, '').trim();
-    const isValid = ContentLab.data.routes.some((route) => route.id === raw);
-    return isValid ? raw : 'inicio';
+    return ContentLab.store.resolveRouteId(raw);
   }
 
   function navigateTo(routeId) {
-    const target = ContentLab.data.routes.some((r) => r.id === routeId) ? routeId : 'inicio';
+    const target = ContentLab.store.resolveRouteId(routeId);
     if (global.location.hash !== `#${target}`) {
       global.location.hash = target;
     } else {
@@ -90,35 +91,53 @@
         <div class="brand-dropdown-divider"></div>
         <a href="#marcas" class="brand-manage-link" data-route="marcas">
           ${ICONS.layers}
-          <span>Gestionar marcas</span>
+          <span>Gestión de marcas</span>
         </a>
       </div>
     `;
   }
 
-  function renderNavList(elementId, routes, activeRoute) {
+  function renderSidebarNavigation(activeRoute) {
     const esc = ContentLab.ui.escapeHtml;
-    const listEl = document.getElementById(elementId);
-    if (!listEl) return;
+    const navEl = document.getElementById('sidebar-nav');
+    if (!navEl) return;
 
-    listEl.innerHTML = routes
-      .map((route) => {
-        const isActive = route.id === activeRoute;
+    const groupsHtml = ContentLab.data.navGroups
+      .map((group, groupIndex) => {
+        const items = ContentLab.data.routes.filter((route) => route.group === group.id);
+        if (!items.length) return '';
+
+        const itemsHtml = items
+          .map((route) => {
+            const isActive = route.id === activeRoute;
+            return `
+              <li>
+                <a
+                  href="#${esc(route.id)}"
+                  class="nav-link ${isActive ? 'is-active' : ''}"
+                  data-route="${esc(route.id)}"
+                  ${isActive ? 'aria-current="page"' : ''}
+                >
+                  ${ICONS[route.icon] || ''}
+                  <span>${esc(route.label)}</span>
+                </a>
+              </li>
+            `;
+          })
+          .join('');
+
         return `
-          <li>
-            <a
-              href="#${esc(route.id)}"
-              class="nav-link ${isActive ? 'is-active' : ''}"
-              data-route="${esc(route.id)}"
-              ${isActive ? 'aria-current="page"' : ''}
-            >
-              ${ICONS[route.icon] || ''}
-              <span>${esc(route.label)}</span>
-            </a>
-          </li>
+          <span class="sidebar-section-label ${groupIndex > 0 ? 'nav-group-spacer' : ''}">
+            ${esc(group.label)}
+          </span>
+          <ul class="nav-list">
+            ${itemsHtml}
+          </ul>
         `;
       })
       .join('');
+
+    navEl.innerHTML = groupsHtml;
   }
 
   function renderTopbar(routeMeta, activeBrand) {
@@ -128,7 +147,7 @@
     const pillEl = document.getElementById('topbar-brand-pill');
 
     if (eyebrowEl) {
-      eyebrowEl.textContent = `Content Laboratory · ${activeBrand.name}`;
+      eyebrowEl.textContent = `Content Lab · ${activeBrand.name}`;
     }
     if (titleEl) {
       titleEl.textContent = routeMeta.label;
@@ -156,16 +175,7 @@
     const routeMeta = ContentLab.store.getRouteMeta(state.activeRoute);
 
     renderBrandSwitcher(state, activeBrand);
-    renderNavList(
-      'nav-primary',
-      ContentLab.data.routes.filter((r) => r.group === 'primary'),
-      state.activeRoute
-    );
-    renderNavList(
-      'nav-secondary',
-      ContentLab.data.routes.filter((r) => r.group === 'secondary'),
-      state.activeRoute
-    );
+    renderSidebarNavigation(state.activeRoute);
     renderTopbar(routeMeta, activeBrand);
     renderSidebarDrawerState(state);
 
@@ -175,7 +185,7 @@
       mainEl.innerHTML = renderer(activeBrand);
     }
 
-    document.title = `${routeMeta.label} · ${activeBrand.name} — Content Laboratory`;
+    document.title = `${routeMeta.label} · ${activeBrand.name} — Content Lab`;
   }
 
   function bindEvents() {

@@ -7,35 +7,35 @@
 
     return `
       ${ContentLab.ui.renderViewHeader({
-        kicker: `Calendario editorial · ${brand.name}`,
+        kicker: `Creación y producción · ${brand.name}`,
         title: 'Calendario editorial',
         description:
-          'Pantalla base del módulo de planificación temporal por fecha, formato, plataforma y objetivo.'
+          'Visualización y gestión de publicaciones planificadas, conectada a una única fuente de datos con el Tablero de producción.'
       })}
 
       <section class="placeholder-panel">
         <div class="card-header-row">
           <div>
-            <h3 class="card-title">Planificación de ${esc(brand.name)}</h3>
+            <h3 class="card-title">Planificación editorial de ${esc(brand.name)}</h3>
             <p class="card-text">
-              En su fase correspondiente mostrará la vista mensual y semanal sincronizada en tiempo real con las piezas del Tablero de Producción.
+              Cualquier cambio de fecha u hora desde el Calendario o el Tablero actualizará la misma ficha de publicación.
             </p>
           </div>
-          <span class="badge">Pendiente de desarrollo</span>
+          <span class="badge">Base v0.2</span>
         </div>
 
         <ul class="checklist-list">
           <li class="checklist-item">
-            <strong>Vistas temporales</strong>
-            <span>Planificación mensual y semanal por marca activa.</span>
+            <strong>Vistas de planificación</strong>
+            <span>Vista mensual, vista semanal y vista en formato lista.</span>
           </li>
           <li class="checklist-item">
-            <strong>Filtros estratégicos</strong>
-            <span>Filtrado por plataforma, formato, pilar y estado.</span>
+            <strong>Identificación visual</strong>
+            <span>Distinción clara de formatos, pilares de contenido y estado de producción.</span>
           </li>
           <li class="checklist-item">
-            <strong>Sincronización única</strong>
-            <span>Cada pieza mantiene coherencia entre calendario y tablero.</span>
+            <strong>Filtros y programación</strong>
+            <span>Filtrado rápido con fecha y hora vinculadas a cada ficha del tablero.</span>
           </li>
         </ul>
       </section>

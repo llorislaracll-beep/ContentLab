@@ -4,39 +4,38 @@
 
   ContentLab.views.ideas = function renderIdeasView(brand) {
     const esc = ContentLab.ui.escapeHtml;
+    const fields = ContentLab.data.ideaFields
+      .map(
+        (item) => `
+          <li class="checklist-item">
+            <strong>${esc(item.title)}</strong>
+            <span>${esc(item.summary)}</span>
+          </li>
+        `
+      )
+      .join('');
 
     return `
       ${ContentLab.ui.renderViewHeader({
-        kicker: `Banco de ideas · ${brand.name}`,
-        title: 'Banco de ideas e inspiración',
+        kicker: `Creación y producción · ${brand.name}`,
+        title: 'Banco de ideas',
         description:
-          'Pantalla base del módulo de captura creativa para guardar ideas, enlaces, referentes y tendencias de la marca.'
+          'Espacio para recopilar inspiración y propuestas todavía no desarrolladas, con acción «Pasar a producción» conservando todos los datos.'
       })}
 
       <section class="placeholder-panel">
         <div class="card-header-row">
           <div>
-            <h3 class="card-title">Repositorio creativo de ${esc(brand.name)}</h3>
+            <h3 class="card-title">Ficha prevista para las ideas de ${esc(brand.name)}</h3>
             <p class="card-text">
-              En su fase de desarrollo incorporará captura rápida, clasificación por pilares, etiquetas, formato sugerido y paso directo a Estudio IA o Producción.
+              Cada idea podrá convertirse en una publicación del Tablero de producción sin volver a introducir datos manualmente.
             </p>
           </div>
-          <span class="badge">Pendiente de desarrollo</span>
+          <span class="badge">Base v0.2</span>
         </div>
 
         <ul class="checklist-list">
-          <li class="checklist-item">
-            <strong>Captura rápida</strong>
-            <span>Notas de idea, enlaces de inspiración y tendencias.</span>
-          </li>
-          <li class="checklist-item">
-            <strong>Clasificación editorial</strong>
-            <span>Asociación con pilares de contenido, formato y etiquetas.</span>
-          </li>
-          <li class="checklist-item">
-            <strong>Conexión directa</strong>
-            <span>Promoción de ideas hacia el Estudio IA o el Tablero.</span>
-          </li>
+          ${fields}
         </ul>
       </section>
     `;
